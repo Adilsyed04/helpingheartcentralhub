@@ -12,3 +12,6 @@ AWS Lambda + Prisma v7, confirmed by [Adil] via Jira. Express removed.
 Open questions: connection limits, VPC/NAT cost
 
 v7 choosen due to more support + longer existance then the newer v8 version
+
+Decision: 12/4/2026
+Merged and cleaned branches from muneebs end.
