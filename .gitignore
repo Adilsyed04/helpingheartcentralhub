@@ -1,3 +1,13 @@
+# Environment & Secrets (Critical for local + AWS credentials)
+.env.*
+*.pem
+*.key
+!.env.example
+
+# Editor & Workspace configs (Prevents leaking SQLTools plain-text passwords)
+.vscode/
+.DS_Store
+
 node_modules/
 dist/
 .env
