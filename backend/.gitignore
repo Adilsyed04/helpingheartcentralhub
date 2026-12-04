@@ -1,5 +1,16 @@
-node_modules
-# Keep environment variables out of version control
+# Environment & Secrets (Critical for local + AWS credentials)
+.env.*
+*.pem
+*.key
+!.env.example
+
+# Editor & Workspace configs (Prevents leaking SQLTools plain-text passwords)
+.vscode/
+.DS_Store
+
+node_modules/
+dist/
 .env
 
+# Generated Prisma client (rebuilt by `npx prisma generate`)
 /src/generated/prisma
