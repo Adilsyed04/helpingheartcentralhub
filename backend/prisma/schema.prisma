@@ -20,96 +20,101 @@ enum Role {
   @@map("user_role")
 }
 
-enum Help_Type {
+enum help_type {
   GOOD //Food, clothing
   SERVICE
 }
+
 //basic login information. No access to a specific 
 model User {
-  id BigInt @id @default(autoincrement())
-  email String @unique
-  auth_sub String @unique// How cognito login will find us
+  id       BigInt @id @default(autoincrement())
+  email    String @unique
+  auth_sub String @unique // How cognito login will find us
 
-  full_name String
+  full_name   String
   memberships Member[] //one user can be a member of many chapters
-  
+
   @@map("users")
 }
 
 model Member {
-  id BigInt @id @default(autoincrement())
-  joined_at DateTime @default(now())
+  id        BigInt   @id @default(autoincrement())
+  joined_at DateTime @default(now()) @db.Date
 
-  user_id BigInt
+  user_id    BigInt
   chapter_id Int
-  role Role @default(MEMBER)
+  role       Role   @default(MEMBER)
 
   past_volunteering Event[] @relation("Volunteered")
-  past_posts Event[] @relation("Posted")
+  past_posts        Event[] @relation("Posted")
 
-  user User @relation(fields: [user_id], references: [id])
+  user    User    @relation(fields: [user_id], references: [id])
   chapter Chapter @relation(fields: [chapter_id], references: [id])
 
   @@unique([user_id, chapter_id]) //One user per chapter
-
+  @@index([chapter_id]) // fast "all members of chapter X"
   @@map("members")
 }
 
 model Chapter {
-  id  Int @id @default(autoincrement())
-  created_at DateTime @default(now())
+  id         Int      @id @default(autoincrement())
+  created_at DateTime @default(now()) @db.Date
 
-  name String @unique @db.VarChar(200)
+  name   String  @unique @db.VarChar(200)
   school String? @db.VarChar(255)
 
-  event Event[] //All past events stored here
+  event   Event[] //All past events stored here
   members Member[] //Holds a list of all active members
 
   @@map("chapters")
 }
 
 model Event {
-  id BigInt @id @default(autoincrement())
-  chapter_id Int
-  title String @db.VarChar(255)
-  location String @db.VarChar(255)
+  id          BigInt @id @default(autoincrement())
+  chapter_id  Int
+  title       String @db.VarChar(255)
+  location    String @db.VarChar(255)
   description String
 
   created_by BigInt
-  created_at  DateTime @default(now()) @db.Timestamptz
+  created_at DateTime @default(now()) @db.Date
 
-  starts_at DateTime @db.Timestamptz
-  ends_at DateTime @db.Timestamptz
-  updated_at DateTime @updatedAt
+  starts_at  DateTime @db.Date
+  ends_at    DateTime @db.Date
+  updated_at DateTime @updatedAt @db.Timestamptz // keeps the exact time of the last edit
 
   //headcount variables
-  attendance Int? 
+  attendance      Int?
   volunteer_count Int?
-  people_served Int?
+  people_served   Int?
   organizer_count Int?
 
-  partners String[] //Names inserted
-  volunteer_ids Member[] @relation("Volunteered")//many to many
+  partners      String[] //Names inserted
+  volunteer_ids Member[] @relation("Volunteered") //many to many
 
-  help_served Event_Items[] //list of items given
+  help_served                Event_Items[] //list of items given
   event_promotion_strategies Json // {name, description, result}
-  reflection String //A long entry at the end of the form
+  reflection                 String //A long entry at the end of the form
 
-  @@map("events")
-  member Member @relation("Posted", fields: [created_by], references: [id]) //Member Id who created it
+  member  Member  @relation("Posted", fields: [created_by], references: [id]) //Member Id who created it
   chapter Chapter @relation(fields: [chapter_id], references: [id])
+
+  @@index([chapter_id]) // fast "all events for chapter X" (GET /events?chapterId=, /stats)
+  @@index([created_by]) // fast "events posted by member X"
+  @@map("events")
 }
 
 model Event_Items {
-  id BigInt @id @default(autoincrement())
+  id       BigInt @id @default(autoincrement())
   event_id BigInt
-  event Event @relation(fields: [event_id], references: [id], onDelete: Cascade)
-  
-  help_type Help_Type @default(GOOD)
+  event    Event  @relation(fields: [event_id], references: [id], onDelete: Cascade)
 
-  name String //cannot have the same twice. Not cap sensitive
-  quantity Int //given out / people served specifically
+  help_type help_type @default(GOOD)
+
+  name        String //cannot have the same twice. Not cap sensitive
+  quantity    Int //given out / people served specifically
   description String?
 
+  @@index([event_id]) // fast "all items for event X"
   @@map("event_items")
 }
