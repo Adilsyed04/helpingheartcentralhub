@@ -14,3 +14,5 @@ dist/
 
 # Generated Prisma client (rebuilt by `npx prisma generate`)
 /src/generated/prisma
+# Amazon RDS public CA bundle: safe to commit (needed to verify RDS SSL)
+!certs/global-bundle.pem
